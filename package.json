@@ -1,6 +1,6 @@
 {
   "name": "@anstapol/playbook",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "description": "The playbook of my business projects: strict Biome and TypeScript config with grit rules, and the PostHog exception filter.",
   "license": "UNLICENSED",
@@ -39,7 +39,7 @@
     "test": "node --test test/posthog.test.js test/conventions.test.js && node test/run.js"
   },
   "peerDependencies": {
-    "@biomejs/biome": "2.6.8"
+    "@biomejs/biome": "2.6.9"
   },
   "peerDependenciesMeta": {
     "@biomejs/biome": {
@@ -47,7 +47,7 @@
     }
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8"
+    "@biomejs/biome": "2.6.9"
   },
   "engines": {
     "node": ">=24"

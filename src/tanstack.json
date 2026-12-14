@@ -1,5 +1,20 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "useTailwindSortedClasses": {
+          "fix": "safe",
+          "level": "error"
+        }
+      }
+    }
+  },
   "overrides": [
     {
       "includes": [
@@ -42,12 +57,16 @@
       "includes": [
         "**/*.{ts,tsx}",
         "!**/features/**/queries.ts",
+        "!**/features/**/queries.gen.ts",
         "!**/features/**/queries/**",
         "!**/src/*/queries.ts",
+        "!**/src/*/queries.gen.ts",
         "!**/src/*/queries/**",
         "!**/features/**/mutations.ts",
+        "!**/features/**/mutations.gen.ts",
         "!**/features/**/mutations/**",
         "!**/src/*/mutations.ts",
+        "!**/src/*/mutations.gen.ts",
         "!**/src/*/mutations/**",
         "!**/*.{test,spec}.{ts,tsx}",
         "!**/e2e/**",
@@ -60,8 +79,10 @@
     {
       "includes": [
         "**/features/**/queries.ts",
+        "**/features/**/queries.gen.ts",
         "**/features/**/queries/**",
         "**/src/*/queries.ts",
+        "**/src/*/queries.gen.ts",
         "**/src/*/queries/**",
         "!**/*.{test,spec}.{ts,tsx}",
         "!**/e2e/**",
@@ -74,8 +95,10 @@
     {
       "includes": [
         "**/features/**/mutations.ts",
+        "**/features/**/mutations.gen.ts",
         "**/features/**/mutations/**",
         "**/src/*/mutations.ts",
+        "**/src/*/mutations.gen.ts",
         "**/src/*/mutations/**",
         "!**/*.{test,spec}.{ts,tsx}",
         "!**/e2e/**",
@@ -100,6 +123,77 @@
       "plugins": [
         "./node_modules/@anstapol/playbook/rules/token-only-colours.grit"
       ]
+    },
+    {
+      "includes": [
+        "**/*.{ts,tsx}",
+        "!**/env.ts",
+        "!**/*.config.{ts,mts,cts}",
+        "!**/scripts/**",
+        "!**/prisma/**",
+        "!**/*.{test,spec}.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**"
+      ],
+      "plugins": [
+        "./node_modules/@anstapol/playbook/rules/process-env-in-env-only.grit"
+      ]
+    },
+    {
+      "includes": [
+        "**/routes/**",
+        "**/app/**"
+      ],
+      "assist": {
+        "actions": {
+          "source": {
+            "useSortedKeys": "off"
+          }
+        }
+      },
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": {
+                "filenameCases": [
+                  "kebab-case"
+                ],
+                "match": "(?:__root|(?:[$][a-zA-Z0-9]*|[_(]?[a-z0-9]+(?:-[a-z0-9]+)*[)_]?)(?:(?:[\\[][.][\\]]|[.])(?:[$][a-zA-Z0-9]*|[_(]?[a-z0-9]+(?:-[a-z0-9]+)*[)_]?))*)(?:[.](?:test|spec|gen))?[.]tsx?",
+                "requireAscii": true,
+                "strictCase": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "server.ts",
+        "**/src/server.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/router.tsx",
+        "**/router/index.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useConsistentTypeDefinitions": "off"
+          }
+        }
+      }
     }
   ]
 }

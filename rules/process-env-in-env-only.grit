@@ -1,0 +1,10 @@
+language js
+
+// `process.env` is untyped and unchecked: a missing variable is found by the first request that
+// needs it. env.ts checks them all once. Vite replaces NODE_ENV at build time, so it is safe
+// anywhere, as is import.meta.env, which holds only what is public.
+
+`process.env` as $env where {
+  $env <: not within `process.env.NODE_ENV`,
+  register_diagnostic(span=$env, message="Read environment variables in an env.ts, which checks them, and import the value from there.")
+}

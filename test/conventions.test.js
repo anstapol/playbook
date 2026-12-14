@@ -36,6 +36,16 @@ test('a companion rides along with its role file', () => {
   assert.deepEqual(run('orders/helpers.test.ts', 'orders/queries.server.ts'), []);
 });
 
+test('a role is one file or one directory, never both', () => {
+  const [violation, ...others] = run('orders/helpers.ts', 'orders/helpers/total.ts');
+
+  assert.equal(violation?.rule, 'feature-role-once');
+  assert.deepEqual(others, []);
+  assert.equal(run('orders/helpers.test.ts', 'orders/helpers/total.ts').length, 1);
+  assert.deepEqual(run('orders/helpers/total.ts', 'orders/helpers/total.test.ts'), []);
+  assert.deepEqual(run('orders/helpers.ts', 'carts/helpers/total.ts'), []);
+});
+
 test("a generated file names no role and is nobody's to place", () => {
   assert.deepEqual(run('orders/route-tree.gen.ts', 'orders/nope/thing.gen.ts'), []);
 });

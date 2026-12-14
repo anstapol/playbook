@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.0.0
+
+- Breaking: needs Biome 2.6.9.
+- Breaking: every entry point runs `no-raw-unsafe`. `$queryRawUnsafe` and `$executeRawUnsafe` take a plain string, so a value inside it runs as SQL. Use the tagged templates. Tests, scripts and `prisma/` are skipped.
+- Breaking: `checkFeatures()` reports a role that is both a file and a directory (`helpers.ts` beside `helpers/`). Move the file into the directory.
+- Breaking: `tanstack` runs `process-env-in-env-only`. `process.env` is read in an `env.ts` only, except `NODE_ENV`. Config files, scripts, `prisma/` and tests are skipped.
+- Breaking: `tanstack` sorts Tailwind classes and parses Tailwind's CSS directives, as the Next entry points do.
+- `tanstack` accepts what TanStack Start dictates, so a project needs no override and no suppression: route file names (`$id.tsx`, `__root.tsx`, `sitemap[.]xml.ts`), route options in the order their types need, the default export of `server.ts`, the router's `interface Register`, and generated `queries.gen.ts` and `mutations.gen.ts`.
+- `*.d.ts` files may declare default exports and interfaces, and `constants.ts` may list numbers.
+
 ## v3.0.0
 
 - Breaking: `tanstack`, `next-site` and `next-monorepo` run the `token-only-colours` grit rule. UI code names colours through theme tokens only: a Tailwind palette class (`bg-red-500`, `text-white`, `bg-black/10`), a literal colour in an arbitrary value (`bg-[#171717]`) and a hex or colour function in a colour property or SVG prop (`style={{ color: '#fff' }}`, `fill="#000"`) are reported. Tests, config files, scripts, `prisma/`, email templates and, in Next, metadata image routes and `manifest.ts` are skipped. Before updating, run `biome check` against the branch, replace each colour with a token, and suppress the rare legitimate one (brand mark, fixed chart series) with `// biome-ignore lint/plugin/token-only-colours: <reason>`. See [docs/token-only-colours.md](docs/token-only-colours.md).

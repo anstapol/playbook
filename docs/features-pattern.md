@@ -43,15 +43,15 @@ The paths below are the exact patterns the rules match. `features/**` matches a 
 | `server.ts` | not restricted | Server code and writes. Imports the database client. In a shared package, `server.ts` and `index.ts` may re-export the domain's server and client-safe code. | |
 | `queries/`, `queries.ts` | not restricted | Reads. May import the database client. | |
 | `actions/`, `actions.ts` | not restricted | `next-site` and `next-monorepo` only. Server actions. May import the database client. | |
-| `mutations/`, `mutations.ts` | `**/features/**/mutations.ts`, `**/features/**/mutations/**`, `**/src/*/mutations.ts`, `**/src/*/mutations/**` | `tanstack` only. POST server functions (`createServerFn({ method: 'POST' })`). May import the database client. | `mutations-post-only` |
-| `queries/`, `queries.ts` in `tanstack` | `**/features/**/queries.ts`, `**/features/**/queries/**`, `**/src/*/queries.ts`, `**/src/*/queries/**` | GET server functions and the query options pages use. No POST server function. | `queries-get-only` |
+| `mutations/`, `mutations.ts` | `**/features/**/mutations.ts`, `**/features/**/mutations.gen.ts`, `**/features/**/mutations/**`, `**/src/*/mutations.ts`, `**/src/*/mutations/**` | `tanstack` only. POST server functions (`createServerFn({ method: 'POST' })`). May import the database client. | `mutations-post-only` |
+| `queries/`, `queries.ts` in `tanstack` | `**/features/**/queries.ts`, `**/features/**/queries.gen.ts`, `**/features/**/queries/**`, `**/src/*/queries.ts`, `**/src/*/queries/**` | GET server functions and the query options pages use. No POST server function. | `queries-get-only` |
 | any other file in `tanstack` | everything outside `queries` and `mutations` | No `createServerFn(...)` call: every way to reach the server sits in `queries` or `mutations`. | `server-fn-in-queries-or-mutations` |
 
 The database client is any of `@prisma/client`, `drizzle-orm`, `expo-sqlite`, their subpaths, or an `@<scope>/database/client` import. Only `helpers` and `tools` ban it, so it may be imported anywhere else.
 
 ## Folder layout
 
-Biome checks what each file contains. `@anstapol/playbook/conventions` checks where files sit: a feature root holds only role files, and a folder in a feature is a role folder. Run it from a test in each workspace:
+Biome checks what each file contains. `@anstapol/playbook/conventions` checks where files sit: a feature root holds only role files, a folder in a feature is a role folder, and a role is one file or one folder, never both. Run it from a test in each workspace:
 
 ```ts
 import { checkAppRoutes, checkFeatures, formatViolations } from '@anstapol/playbook/conventions';
@@ -81,6 +81,7 @@ A workspace adds its own roles with `extraRoleFiles` and `extraRoleDirs`, never 
 
 ## Everywhere
 
+- `no-raw-unsafe`: no `$queryRawUnsafe` or `$executeRawUnsafe` outside tests, scripts and `prisma/`.
 - `no-type-escapes`: no `as never` or `as unknown` outside tests.
 - File names are kebab-case (`useFilenamingConvention`).
 - Imports may be relative, `../` included. Route files under `app/` may define their page or handler.

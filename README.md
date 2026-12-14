@@ -6,7 +6,7 @@ The web entry points also keep UI code on theme tokens, so each project restyles
 
 Every entry point enforces the same project structure, the [features pattern](docs/features-pattern.md). Beyond it, the rules are those of one reference Next.js monorepo that passes them with zero diagnostics.
 
-The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the project installs it.
+The Biome config needs Biome 2.6.9 exactly. Biome is a peer dependency, so the project installs it.
 
 ## Entry points
 
@@ -15,7 +15,7 @@ The Biome config needs Biome 2.6.8 exactly. Biome is a peer dependency, so the p
 | `@anstapol/playbook/typescript` | `typescript.json` | The shared base for any TypeScript project: formatter, assist, the recommended rules plus a named set, and the features pattern. Safe for a plain React app with no Next.js and no React Native. |
 | `@anstapol/playbook/next-site` | `next-site.json` | `typescript` plus Next.js for one app at the repo root: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, Tailwind class sorting, theme tokens only. |
 | `@anstapol/playbook/next-monorepo` | `next-monorepo.json` | `typescript` plus Next.js and Turborepo: `process.env` access, pure helpers without framework I/O, default exports where Next, React Email and MDX load them, workspace package entry points, Tailwind class sorting, theme tokens only. |
-| `@anstapol/playbook/tanstack` | `tanstack.json` | `typescript` plus TanStack Start, for an admin or a site: GET server functions only in `queries`, POST only in `mutations`, none elsewhere, no request I/O in helpers, theme tokens only. In a monorepo, the app extends it from its own nested `biome.json`. |
+| `@anstapol/playbook/tanstack` | `tanstack.json` | `typescript` plus TanStack Start, for an admin or a site: GET server functions only in `queries`, POST only in `mutations`, none elsewhere, no request I/O in helpers, `process.env` in `env.ts` only, Tailwind class sorting, theme tokens only. It is the base of the preset of `@anstapol/fu-kit`, which an app on fu-kit extends instead. In a monorepo, the app extends it from its own nested `biome.json`. |
 | `@anstapol/playbook/expo-app` | `expo-app.json` | `typescript` plus Expo and React Native: raw text outside `<Text>`, Expo Router file names and default exports, no `react-native` in helpers, `Pressable` roles, lucide imports by path. |
 | `@anstapol/playbook/tsconfig/strict.json` | `tsconfig/strict.json` | Every type-checking rule: `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `isolatedModules`, `moduleDetection: force`. Extend it alone only next to a framework base such as `expo/tsconfig.base`. |
 | `@anstapol/playbook/tsconfig/base.json` | `tsconfig/base.json` | `strict` plus the environment: ES2022, ESNext modules, bundler resolution, DOM and Node types. |
@@ -40,13 +40,13 @@ A project extends one Biome entry point. `next-site`, `next-monorepo`, `tanstack
 
 - `complexity`: `noExcessiveCognitiveComplexity` (15), `noExcessiveLinesPerFunction` (60, 120 in `.tsx`), `noImplicitCoercions`, `noUselessCatchBinding`, `noUselessFragments`, `noUselessReturn`, `noUselessUndefined`, `useMaxParams`, `useSimplifiedLogicExpression`.
 - `correctness`: `noNestedComponentDefinitions`, `noReactPropAssignments`, `noUndeclaredDependencies`, `noUnusedFunctionParameters`, `noUnusedImports`, `noUnusedVariables`. `noReactNativeRawText` is off, and `expo-app` turns it on.
-- `nursery`: `noFloatingPromises`, `noMisusedPromises`, `useExhaustiveSwitchCases`. `next-site` and `next-monorepo` add `useTailwindSortedClasses`.
+- `nursery`: `noFloatingPromises`, `noMisusedPromises`, `useExhaustiveSwitchCases`. `tanstack`, `next-site` and `next-monorepo` add `useTailwindSortedClasses`.
 - `performance`: `noBarrelFile`, `noNamespaceImport`, `noReExportAll`, `useTopLevelRegex`.
 - `security`: `noDangerouslySetInnerHtml`.
 - `style`: `noDefaultExport`, `noExportedImports`, `noIncrementDecrement`, `noMagicNumbers`, `noNestedTernary`, `noNonNullAssertion`, `noParameterAssign`, `noRestrictedImports` (no `memo`, `useCallback` or `useMemo`, because React Compiler memoizes), `useAtIndex`, `useBlockStatements`, `useConsistentArrayType`, `useConsistentArrowReturn`, `useConsistentObjectDefinitions`, `useConsistentTypeDefinitions` (`type`), `useDestructuring`, `useErrorCause`, `useExportType`, `useFilenamingConvention` (kebab-case), `useImportType`, `useNamingConvention` (type parameters may take a `T` prefix, as in `TData`, and a name such as `Type` stays PascalCase), `useObjectSpread`, `useReactFunctionComponents`, `useUnifiedTypeSignatures`.
 - `suspicious`: `noBitwiseOperators`, `noConsole` (allows `console.error` and `console.warn`), `noDeprecatedImports`, `noDuplicatedSpreadProps`, `noDuplicateTestHooks`, `noEqualsToNull`, `noEvolvingTypes`, `noExplicitAny`, `noExportsInTest`, `noFocusedTests`, `noImportCycles`, `noLeakedRender`, `noMisplacedAssertion`, `noParametersOnlyUsedInRecursion`, `noReturnAssign`, `noShadow`, `noSkippedTests`, `noTsIgnore`, `useArraySortCompare`, `useAwait`, `useGuardForIn`.
 
-`noUnnecessaryConditions` is off. On Biome 2.6.8 it reports conditions that TypeScript types as reachable, such as a counter that starts at `0` or `item?.cents ?? 0` on a nullable item. A later tag turns it back on once Biome's type inference handles them.
+`noUnnecessaryConditions` is off. On Biome 2.6.9 it reports conditions that TypeScript types as reachable, such as a counter that starts at `0` or `item?.cents ?? 0` on a nullable item. A later tag turns it back on once Biome's type inference handles them.
 
 ### Relaxations
 
@@ -54,8 +54,14 @@ A project extends one Biome entry point. `next-site`, `next-monorepo`, `tanstack
 | --- | --- | --- |
 | `noExcessiveLinesPerFunction` | 120 lines in `**/*.tsx` | JSX markup puts one attribute per line under the formatter. |
 | `noDefaultExport`, `noMagicNumbers` | off in `**/*.config.{ts,mts,cts,js,mjs,cjs}` | Tools load the config's default export, and ports, timeouts and sizes are configuration. |
+| `noDefaultExport`, `useConsistentTypeDefinitions` | off in `**/*.d.ts` | A declaration file describes modules it does not write, and only an interface merges. |
+| `noMagicNumbers` | off in `**/constants.ts` | It is where numbers get their names, lists of them included. |
 | `noConsole`, `noMagicNumbers` | off in `**/scripts/**` | A CLI script prints to the terminal. |
 | `noExcessiveLinesPerFunction`, `noMagicNumbers`, `useTopLevelRegex`, `noDefaultExport` | off in tests (`**/*.{test,spec}.{ts,tsx}`, `**/e2e/**`, `**/test/**`) | A `describe` callback holds the whole suite, fixtures are literal data, assertion patterns sit next to the assertion, and test runners load default exports. Tests also declare the Jest globals (`describe`, `it`, `test`, `expect`, `jest` and the hooks). |
+| `useSortedKeys` | off in `**/routes/**` and `**/app/**` in `tanstack` | A route's `head` and `loader` read the types of the options above them. |
+| `useFilenamingConvention` | the router's own names in `**/routes/**` and `**/app/**` in `tanstack` | `$id`, `_layout`, `__root` and `[.]` mean something to TanStack Router. The words are still kebab-case. |
+| `noDefaultExport` | off in `server.ts` and `**/src/server.ts` in `tanstack` | The server runs the file's default export. |
+| `useConsistentTypeDefinitions` | off in `**/router.tsx` and `**/router/index.tsx` in `tanstack` | Only an interface merges into the router's `Register`. |
 | `noDefaultExport`, `noExportedImports` | off in `**/app/**`, `**/emails/**`, `**/email/templates/**`, `**/mdx-components.tsx`, `**/mdx-layout.tsx` in `next-site` and `next-monorepo` | Next, React Email and MDX load the default export, and route files re-export. |
 | `noBarrelFile`, `noReExportAll` | off in `packages/*/src/index.ts`, `packages/*/src/*/index.ts`, `packages/*/src/*/server.ts`, `tooling/*/index.ts` in `next-monorepo` | A workspace package's public entry points. A shared feature in `packages/*/src/<feature>/` exposes client-safe code through `index.ts` and server code through `server.ts`. |
 | `noBarrelFile`, `noReExportAll` | off in `**/app/**/opengraph-image.tsx`, `**/app/**/twitter-image.tsx`, `**/app/**/icon.tsx`, `**/app/**/apple-icon.tsx` in `next-site` and `next-monorepo` | A Next metadata image route may re-export its sibling, as `twitter-image.tsx` does with `opengraph-image.tsx`. |
@@ -63,7 +69,9 @@ A project extends one Biome entry point. `next-site`, `next-monorepo`, `tanstack
 | `noDefaultExport`, `noMagicNumbers` | off in `**/next-config.ts` in `next-monorepo` | A shared Next config factory, loaded like a config file. |
 | `noDefaultExport`, `noExportedImports`, `useFilenamingConvention` | off in `**/app/**` in `expo-app` | Expo Router loads the default export, and its file names are fixed: `_layout.tsx`, `[id].tsx`, `+html.tsx`, `(tabs)`. |
 
-`next-site` and `next-monorepo` read the environment through the `no-private-process-env` grit rule: outside `env.ts`, `keys.ts`, config files, `prisma/`, scripts and tests (and `next-config.ts` in `next-monorepo`), only `process.env.NEXT_PUBLIC_*` and `process.env.NEXT_RUNTIME` may be read directly.
+`tanstack` reads the environment through the `process-env-in-env-only` grit rule: `process.env` only in an `env.ts`, config files, scripts, `prisma/` and tests, with `process.env.NODE_ENV` allowed anywhere.
+
+`next-site` and `next-monorepo` read it through the `no-private-process-env` grit rule: outside `env.ts`, `keys.ts`, config files, `prisma/`, scripts and tests (and `next-config.ts` in `next-monorepo`), only `process.env.NEXT_PUBLIC_*` and `process.env.NEXT_RUNTIME` may be read directly.
 
 ### Theme tokens only
 
@@ -78,7 +86,7 @@ It skips tests, config files, scripts, `prisma/` and email templates (`**/emails
 
 ## Formatter and assist
 
-All entry points format the same way: 2 spaces, LF, 100 columns, single quotes in JS and double in JSX, semicolons, no trailing commas, one JSX attribute per line. Assist sorts imports, object and JSON keys and JSX attributes, and `biome check` reports anything unsorted. `next-site` and `next-monorepo` also sort Tailwind classes.
+All entry points format the same way: 2 spaces, LF, 100 columns, single quotes in JS and double in JSX, semicolons, no trailing commas, one JSX attribute per line. Assist sorts imports, object and JSON keys and JSX attributes, and `biome check` reports anything unsorted. `tanstack`, `next-site` and `next-monorepo` also sort Tailwind classes.
 
 ## Features pattern
 
@@ -117,7 +125,7 @@ It holds every type-checking rule (see the entry points table) and sets no `targ
 Add it as a git dependency pinned to a tag, next to Biome:
 
 ```bash
-pnpm add -D @biomejs/biome@2.6.8 "@anstapol/playbook@github:anstapol/playbook#v3.0.0"
+pnpm add -D @biomejs/biome@2.6.9 "@anstapol/playbook@github:anstapol/playbook#v4.0.0"
 ```
 
 Use `dependencies` instead of `-D` if the app imports `/posthog`.
@@ -126,7 +134,7 @@ Then extend one entry point in the project's root `biome.json`:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "extends": ["@anstapol/playbook/next-site"],
   "files": {
     "includes": ["**", "!**/*.gen.ts"]
@@ -138,7 +146,7 @@ The package does not set `files`, so each project lists what Biome should read. 
 
 ### Where `biome.json` must live
 
-The grit rules are referenced as `./node_modules/@anstapol/playbook/rules/<rule>.grit`. Biome 2.6.8 resolves plugin paths in an extended config from the project's root config, not from the config that declares them. So the root `biome.json` must sit next to a `node_modules` folder that contains this package. In a pnpm workspace, add it to the root `package.json`.
+The grit rules are referenced as `./node_modules/@anstapol/playbook/rules/<rule>.grit`. Biome 2.6.9 resolves plugin paths in an extended config from the project's root config, not from the config that declares them. So the root `biome.json` must sit next to a `node_modules` folder that contains this package. In a pnpm workspace, add it to the root `package.json`.
 
 ## Local overrides
 
@@ -172,7 +180,7 @@ A shared grit rule cannot be switched off for a path in config. Suppress it in t
 
 ## How the entry points are built
 
-Biome 2.6.8 ignores `extends` inside a config that is itself extended, so `next-monorepo.json` cannot extend `typescript.json`. The sources live in `src/`, and `pnpm build` writes each entry point out flat at the repo root: `src/typescript.json` merged with the type file. `next-site` and `next-monorepo` merge `src/next.json` in between, which holds the Next.js and React rules they share. The merge follows Biome's own: `overrides` and `plugins` add up, a rule set in the type file replaces the shared rule, other objects merge.
+Biome 2.6.9 ignores `extends` inside a config that is itself extended, so `next-monorepo.json` cannot extend `typescript.json`. The sources live in `src/`, and `pnpm build` writes each entry point out flat at the repo root: `src/typescript.json` merged with the type file. `next-site` and `next-monorepo` merge `src/next.json` in between, which holds the Next.js and React rules they share. The merge follows Biome's own: `overrides` and `plugins` add up, a rule set in the type file replaces the shared rule, other objects merge.
 
 Never edit the root `typescript.json`, `next-site.json`, `next-monorepo.json` or `expo-app.json` by hand. `pnpm test` fails when they are stale.
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -257,7 +257,8 @@
                   }
                 ]
               }
-            }
+            },
+            "noMagicNumbers": "off"
           }
         }
       },
@@ -464,6 +465,32 @@
           "jest",
           "test"
         ]
+      }
+    },
+    {
+      "includes": [
+        "**/*.{ts,tsx}",
+        "!**/*.{test,spec}.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**",
+        "!**/scripts/**",
+        "!**/prisma/**"
+      ],
+      "plugins": [
+        "./node_modules/@anstapol/playbook/rules/no-raw-unsafe.grit"
+      ]
+    },
+    {
+      "includes": [
+        "**/*.d.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "useConsistentTypeDefinitions": "off"
+          }
+        }
       }
     },
     {

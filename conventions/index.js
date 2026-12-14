@@ -133,11 +133,39 @@ function pathViolation(path, root, infra, seenDirs) {
   return strayDirViolation(`${dir}/`, root);
 }
 
+// `helpers.ts` beside `helpers/` leaves two places for the next helper. Grown too big, the file
+// becomes the directory, split by subject, and its tests move in too.
+function doubledRoles(paths, root, infra) {
+  const files = new Map();
+  const dirs = new Set();
+  for (const path of paths) {
+    const [feature, first, ...rest] = path.slice(root.dir.length + 1).split('/');
+    if (!first || infra.has(feature) || isGenerated(first)) {
+      continue;
+    }
+    if (rest.length > 0) {
+      dirs.add(`${feature}/${first}`);
+    } else {
+      files.set(path, `${feature}/${stemOf(first)}`);
+    }
+  }
+  return [...files]
+    .filter(([, role]) => dirs.has(role))
+    .map(([path, role]) => ({
+      message: `"${role}/" holds this role — a role is one file or one directory, never both`,
+      path,
+      rule: 'feature-role-once'
+    }));
+}
+
 // A stray directory is reported once, not once per file inside it.
 export function checkRoot(paths, root) {
   const infra = new Set(root.infraFeatures);
   const seenDirs = new Set();
-  return paths.flatMap((path) => pathViolation(path, root, infra, seenDirs) ?? []);
+  return [
+    ...paths.flatMap((path) => pathViolation(path, root, infra, seenDirs) ?? []),
+    ...doubledRoles(paths, root, infra)
+  ];
 }
 
 // Each root checks only its own files; a root inside another is that root's.

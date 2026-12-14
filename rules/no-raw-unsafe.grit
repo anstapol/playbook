@@ -1,0 +1,18 @@
+language js
+
+// `$queryRawUnsafe` and `$executeRawUnsafe` take a plain string, so
+// a value pasted into it is SQL injection. The tagged templates send every value as a parameter.
+or {
+  JsStaticMemberExpression(member=$name) as $use where { $name <: r"\$(?:execute|query)RawUnsafe" },
+  JsComputedMemberExpression(member=$name) as $use where {
+    $name <: r"['\"`]\$(?:execute|query)RawUnsafe['\"`]"
+  },
+  JsObjectBindingPatternShorthandProperty() as $use where {
+    $use <: r"(?s)\s*\$(?:execute|query)RawUnsafe.*"
+  },
+  JsObjectBindingPatternProperty(member=$name) as $use where {
+    $name <: r"(?s)\s*\$(?:execute|query)RawUnsafe"
+  }
+} where {
+  register_diagnostic(span=$use, message="Use the tagged template, db.$queryRaw`SELECT ... WHERE id = ${id}` or db.$executeRaw`...`: each ${value} is sent as a parameter. The Unsafe call takes a string, so a value inside it runs as SQL.")
+}

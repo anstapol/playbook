@@ -22,6 +22,7 @@ const TYPESCRIPT_RULES = [
   'define-tool-in-tools',
   'hooks-only',
   'no-functions-in-constants',
+  'no-raw-unsafe',
   'no-type-escapes',
   'schemas-only',
   'tools-only',
@@ -34,6 +35,7 @@ const ENTRIES = {
   tanstack: [
     ...TYPESCRIPT_RULES,
     'mutations-post-only',
+    'process-env-in-env-only',
     'queries-get-only',
     'server-fn-in-queries-or-mutations',
     'token-only-colours'
@@ -82,7 +84,7 @@ function setUpConsumer() {
   writeFileSync(
     join(dir, 'package.json'),
     JSON.stringify({
-      devDependencies: { [PACKAGE]: `file:${root}`, '@biomejs/biome': '2.6.8' },
+      devDependencies: { [PACKAGE]: `file:${root}`, '@biomejs/biome': '2.6.9' },
       name: 'consumer',
       private: true
     })
@@ -97,6 +99,8 @@ function setUpConsumer() {
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   manifest.dependencies = {
     '@acme/database': '*',
+    '@tanstack/react-router': '*',
+    '@tanstack/react-start': '*',
     'lucide-react-native': '*',
     next: '*',
     react: '*',
@@ -126,7 +130,7 @@ function biome(consumer, args) {
 }
 
 function placeFixture(consumer, fixtureDir) {
-  for (const top of ['app', 'features', 'lib']) {
+  for (const top of ['app', 'features', 'lib', 'src']) {
     rmSync(join(consumer, top), { force: true, recursive: true });
   }
   cpSync(fixtureDir, consumer, { recursive: true });
@@ -251,6 +255,22 @@ function checkFeaturesPattern(consumer) {
   }
 }
 
+// What TanStack Start dictates passes without an ignore: route files named for the router with keys
+// in the order its types need, the Worker entry, the router's interface and generated functions.
+function checkTanstackFiles(consumer) {
+  useEntry(consumer, 'tanstack');
+  const files = placeFixture(consumer, join(cases, 'tanstack-files'));
+  const { output, status } = biome(consumer, ['check', '--error-on-warnings', ...files]);
+  report(status === 0, 'tanstack tanstack-files passes biome check', output);
+  writeFileSync(join(consumer, 'src/routes/orderList.tsx'), "export const Route = 'orders';\n");
+  const named = biome(consumer, ['lint', 'src/routes/orderList.tsx']);
+  report(
+    named.status !== 0 && named.output.includes('useFilenamingConvention'),
+    'tanstack reports a route file that is not kebab-case',
+    named.output
+  );
+}
+
 // Helpers stay pure: the database client is reported in helpers.ts.
 function checkPureHelpers(consumer) {
   const message = 'Helpers stay pure. Do I/O in queries, mutations, actions or server.ts.';
@@ -290,12 +310,14 @@ checkFireAndForget(consumer);
 // Type parameters may take the T prefix (TData), which strictCase alone reports
 // on Biome 2.6, and a PascalCase name such as Type keeps its leading T.
 checkPasses(consumer, 'type-parameters');
-// Biome 2.6.8 reports conditions TypeScript types as reachable, so
+// Biome 2.6.9 reports conditions TypeScript types as reachable, so
 // noUnnecessaryConditions stays off until its inference catches up.
 checkPasses(consumer, 'inferred-conditions');
 checkFeaturesPattern(consumer);
+checkTanstackFiles(consumer);
 checkPureHelpers(consumer);
 checkMetadataImages(consumer);
+checkEveryUnsafeReported(consumer);
 checkPosthogExport(consumer);
 checkConfigExports(consumer);
 
@@ -328,6 +350,14 @@ function checkConfigExports(consumer) {
     });`;
   const result = run('node', ['--input-type=module', '-e', script], consumer);
   report(result.status === 0, `${PACKAGE}/tsconfig/* and /conventions resolve`, result.stderr);
+}
+
+// Each way to reach an Unsafe call is its own line of the fixture.
+function checkEveryUnsafeReported(consumer) {
+  useEntry(consumer, 'typescript');
+  const { output } = lintCase(consumer, join(cases, 'no-raw-unsafe', 'fail'));
+  const lines = new Set([...output.matchAll(/title=plugin,file=[^,]+,line=(\d+)/g)].map((m) => m[1]));
+  report(lines.size === 5, 'no-raw-unsafe reports every way to reach an Unsafe call', output);
 }
 
 function checkRule(consumer, entry, rule) {
